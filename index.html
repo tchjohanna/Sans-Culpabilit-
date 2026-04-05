@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#6d28d9" id="themeColorMeta" />
+  <meta name="description" content="Une PWA douce et immersive pour se libérer de la culpabilité injuste, retrouver de la paix et avancer avec bonté envers soi-même." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sans Culpabilité" />
+  <title>Sans Culpabilité</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== THEME TOKENS ===== */
+    :root {
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --max: 580px;
+      --nav-h: 72px;
+    }
+
+    [data-theme="dark"] {
+      --bg-1: #0a0718;
+      --bg-2: #110e24;
+      --bg-3: #1a1235;
+      --card: rgba(255,255,255,0.07);
+      --card-strong: rgba(255,255,255,0.13);
+      --line: rgba(255,255,255,0.10);
+      --text: #f5f0ff;
+      --muted: #c4b5d8;
+      --accent: #c084fc;
+      --accent-2: #fb7185;
+      --accent-3: #60a5fa;
+      --ok: #86efac;
+      --danger: #fca5a5;
+      --shadow: 0 20px 60px rgba(0,0,0,0.45);
+      --nav-bg: rgba(10,7,24,0.92);
+      --onboard-bg: #0a0718;
+      --streak-bg: rgba(192,132,252,0.14);
+      --theme-icon: "🌙";
+    }
+
+    [data-theme="light"] {
+      --bg-1: #faf7ff;
+      --bg-2: #f3eeff;
+      --bg-3: #ebe3ff;
+      --card: rgba(255,255,255,0.75);
+      --card-strong: rgba(255,255,255,0.95);
+      --line: rgba(109,40,217,0.10);
+      --text: #1a0a2e;
+      --muted: #5c4080;
+      --accent: #7c3aed;
+      --accent-2: #e11d48;
+      --accent-3: #2563eb;
+      --ok: #16a34a;
+      --danger: #dc2626;
+      --shadow: 0 16px 50px rgba(109,40,217,0.12);
+      --nav-bg: rgba(250,247,255,0.94);
+      --onboard-bg: #ebe3ff;
+      --streak-bg: rgba(109,40,217,0.08);
+      --theme-icon: "☀️";
+    }
+
+    /* ===== RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.4s ease, color 0.3s ease;
+    }
+
+    [data-theme="dark"] body {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(192,132,252,0.22), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(251,113,133,0.16), transparent 24%),
+        radial-gradient(circle at 55% 88%, rgba(96,165,250,0.10), transparent 28%),
+        linear-gradient(180deg, var(--bg-3) 0%, var(--bg-2) 40%, var(--bg-1) 100%);
+    }
+
+    [data-theme="light"] body {
+      background:
+        radial-gradient(circle at 10% 5%, rgba(167,139,250,0.18), transparent 28%),
+        radial-gradient(circle at 90% 15%, rgba(251,113,133,0.10), transparent 22%),
+        linear-gradient(180deg, var(--bg-3) 0%, var(--bg-2) 40%, var(--bg-1) 100%);
+    }
+
+    /* dot grid overlay (dark only) */
+    [data-theme="dark"] body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.055) 0 1px, transparent 1.8px);
+      background-size: 28px 28px;
+      opacity: 0.18;
+      mix-blend-mode: screen;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea { font: inherit; }
+
+    /* ===== ONBOARDING OVERLAY ===== */
+    #onboardingOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--onboard-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    #onboardingOverlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.04);
+    }
+
+    .onboard-card {
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      animation: fadeUp 0.7s ease forwards;
+    }
+
+    .onboard-orb {
+      width: 110px;
+      height: 110px;
+      border-radius: 999px;
+      margin: 0 auto 24px;
+      background: linear-gradient(135deg, rgba(192,132,252,0.95), rgba(251,113,133,0.9), rgba(96,165,250,0.8));
+      box-shadow: 0 0 0 20px rgba(192,132,252,0.08), 0 24px 60px rgba(192,132,252,0.32);
+      display: grid;
+      place-items: center;
+      font-size: 2.8rem;
+      animation: pulseOrb 3s ease-in-out infinite;
+    }
+
+    @keyframes pulseOrb {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 20px rgba(192,132,252,0.08), 0 24px 60px rgba(192,132,252,0.32); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 28px rgba(192,132,252,0.05), 0 28px 70px rgba(192,132,252,0.4); }
+    }
+
+    .onboard-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 7vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 0 0 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .onboard-steps {
+      display: grid;
+      gap: 10px;
+      margin: 20px 0 28px;
+      text-align: left;
+    }
+
+    .onboard-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      animation: fadeUp 0.6s ease backwards;
+    }
+
+    .onboard-step:nth-child(1) { animation-delay: 0.15s; }
+    .onboard-step:nth-child(2) { animation-delay: 0.28s; }
+    .onboard-step:nth-child(3) { animation-delay: 0.41s; }
+    .onboard-step:nth-child(4) { animation-delay: 0.54s; }
+
+    .onboard-step-icon {
+      font-size: 1.4rem;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .onboard-step-text { font-size: 0.95rem; line-height: 1.5; color: var(--muted); }
+    .onboard-step-text strong { color: var(--text); font-weight: 600; }
+
+    /* ===== LAYOUT ===== */
+    .app {
+      width: min(100%, var(--max));
+      margin: 0 auto;
+      padding: 16px 16px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom, 0px));
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: env(safe-area-inset-top, 0px);
+      margin-bottom: 16px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+    .brand-badge {
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center;
+      box-shadow: 0 12px 28px rgba(192,132,252,0.28);
+      font-size: 1.25rem; font-weight: 800; flex-shrink: 0;
+    }
+
+    .brand-copy h1 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; letter-spacing: 0.01em; }
+    .brand-copy p { margin: 2px 0 0; color: var(--muted); font-size: 0.82rem; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Streak badge */
+    .streak-badge {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--streak-bg);
+      border: 1px solid rgba(192,132,252,0.2);
+      font-size: 0.85rem; font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+      transition: background 0.3s;
+    }
+
+    .theme-toggle {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      cursor: pointer;
+      display: grid; place-items: center;
+      font-size: 1.1rem;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .theme-toggle:hover { transform: rotate(20deg) scale(1.08); }
+
+    /* ===== GLASS ===== */
+    .glass {
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: var(--radius-xl);
+    }
+
+    /* ===== FADE-IN ANIMATION ===== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== TAB PAGES ===== */
+    .tab-page { display: none; flex-direction: column; gap: 16px; }
+    .tab-page.active { display: flex; }
+
+    /* ===== BOTTOM NAV ===== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--nav-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-top: 1px solid var(--line);
+      z-index: 30;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+
+    .nav-inner {
+      display: flex;
+      width: min(100%, var(--max));
+      margin: 0 auto;
+      align-items: center;
+    }
+
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 0;
+      transition: color 0.2s;
+      position: relative;
+    }
+
+    .nav-btn.active { color: var(--accent); }
+
+    .nav-btn::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 20%; right: 20%;
+      height: 2.5px;
+      border-radius: 0 0 4px 4px;
+      background: var(--accent);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .nav-btn.active::after { opacity: 1; }
+
+    .nav-icon { font-size: 1.4rem; line-height: 1; }
+    .nav-label { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.04em; }
+
+    /* ===== HERO ===== */
+    .hero {
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -15% -28% auto;
+      width: 230px; height: 230px;
+      background: radial-gradient(circle, rgba(255,255,255,0.14), transparent 65%);
+      filter: blur(14px);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      border-radius: 999px; padding: 7px 14px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.09);
+      color: var(--accent); font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+    [data-theme="light"] .eyebrow { background: rgba(109,40,217,0.07); border-color: rgba(109,40,217,0.12); }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 7vw, 3rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-lead {
+      color: var(--muted); font-size: 1rem;
+      line-height: 1.72; margin: 14px 0 0; max-width: 44ch;
+    }
+
+    .cta-row { display: grid; gap: 10px; grid-template-columns: 1fr; margin-top: 18px; }
+    .pill-row { display: grid; gap: 10px; grid-template-columns: repeat(3,1fr); margin-top: 16px; }
+    .quick-grid { display: grid; gap: 12px; grid-template-columns: repeat(2,1fr); }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 10px; min-height: 52px; padding: 13px 16px;
+      border-radius: 18px; border: 0; cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+      font-weight: 600; letter-spacing: 0.01em;
+    }
+    .btn:hover, .btn:focus-visible { transform: translateY(-1.5px); }
+
+    .btn-primary {
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 12px 30px rgba(192,132,252,0.28);
+    }
+    [data-theme="light"] .btn-primary { box-shadow: 0 8px 24px rgba(109,40,217,0.22); }
+
+    .btn-secondary {
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+    .btn-soft {
+      color: var(--text);
+      background: var(--card-strong);
+      border: 1px solid var(--line);
+    }
+
+    .pill {
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px; padding: 12px 10px;
+      color: var(--text); font-size: 0.88rem; line-height: 1.35;
+    }
+
+    /* ===== SECTIONS ===== */
+    .section { padding: 20px; }
+    .section h2 { font-family: var(--font-display); margin: 0 0 8px; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .section h3 { font-family: var(--font-display); margin: 0 0 8px; font-size: 1.1rem; }
+    .section p { color: var(--muted); line-height: 1.65; margin: 0 0 8px; }
+
+    /* ===== QUOTE ===== */
+    .quote-box { min-height: 148px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .quote-text { font-family: var(--font-display); font-size: 1.18rem; line-height: 1.72; color: var(--text); font-style: italic; }
+    .tiny { color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+
+    /* ===== PROGRESS ===== */
+    .progress {
+      height: 10px; width: 100%; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--line);
+      overflow: hidden; margin-top: 10px;
+    }
+    .progress > span {
+      display: block; height: 100%; width: 25%; border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+      transition: width 0.3s ease;
+    }
+
+    /* ===== STEPS ===== */
+    .steps { display: grid; gap: 12px; margin-top: 14px; }
+    .step {
+      display: grid; grid-template-columns: 44px 1fr; gap: 12px;
+      padding: 14px; border-radius: 20px;
+      background: var(--card); border: 1px solid var(--line);
+      transition: background 0.3s;
+    }
+    .step-num {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(192,132,252,0.22), rgba(251,113,133,0.18));
+      display: grid; place-items: center;
+      font-weight: 800; color: var(--accent);
+    }
+    [data-theme="light"] .step-num { color: var(--accent); }
+    .step h4 { margin: 2px 0 6px; font-size: 1rem; font-weight: 600; }
+    .step p { margin: 0; font-size: 0.95rem; }
+
+    /* ===== EXERCISE ===== */
+    .exercise-steps { display: grid; gap: 10px; margin-top: 10px; }
+    .exercise-item {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 12px 0; border-bottom: 1px solid var(--line);
+      color: var(--muted); line-height: 1.6;
+    }
+    .exercise-item:last-child { border-bottom: 0; }
+    .dot {
+      flex: 0 0 auto; width: 9px; height: 9px;
+      border-radius: 999px; margin-top: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 14px rgba(192,132,252,0.4);
+    }
+
+    /* ===== CHECK ITEMS ===== */
+    .check-list { display: grid; gap: 10px; margin-top: 10px; }
+    .check-item {
+      display: grid; grid-template-columns: 26px 1fr; gap: 10px;
+      align-items: start; padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--card); border: 1px solid var(--line);
+    }
+    .check-item input { width: 20px; height: 20px; accent-color: var(--accent); margin-top: 2px; }
+    .check-item span { color: var(--text); line-height: 1.5; }
+
+    /* ===== JOURNAL ===== */
+    .journal-wrap { display: grid; gap: 10px; margin-top: 12px; }
+    textarea {
+      width: 100%; min-height: 180px; resize: vertical; padding: 16px;
+      color: var(--text); border: 1px solid var(--line);
+      border-radius: 18px; background: var(--card);
+      outline: none; transition: border-color 0.2s;
+    }
+    textarea:focus { border-color: var(--accent); }
+    textarea::placeholder { color: var(--muted); opacity: 0.7; }
+
+    /* ===== JOURNAL EXPORT ===== */
+    .btn-export {
+      color: var(--accent);
+      background: rgba(192,132,252,0.08);
+      border: 1px solid rgba(192,132,252,0.22);
+      font-size: 0.9rem; min-height: 44px;
+    }
+    [data-theme="light"] .btn-export { background: rgba(109,40,217,0.06); border-color: rgba(109,40,217,0.18); }
+
+    /* ===== ROW ===== */
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* ===== BREATHING ===== */
+    .breathing { display: grid; place-items: center; padding: 14px 0 8px; }
+    .breath-orb {
+      width: 138px; height: 138px; border-radius: 999px;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255,255,255,0.42), transparent 25%),
+        linear-gradient(135deg, rgba(192,132,252,0.95), rgba(96,165,250,0.9), rgba(251,113,133,0.88));
+      box-shadow: 0 0 0 14px rgba(192,132,252,0.06), 0 18px 50px rgba(132,90,255,0.28);
+      transform: scale(0.9);
+      transition: transform 4s ease-in-out;
+    }
+    .breath-orb.breathe-in { transform: scale(1.15); }
+    .breath-label { margin-top: 16px; text-align: center; font-size: 1.06rem; color: var(--text); min-height: 28px; font-weight: 500; }
+
+    /* ===== MOOD ===== */
+    .mood-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; margin-top: 12px; }
+    .mood-btn {
+      border-radius: 16px; min-height: 52px;
+      background: var(--card); border: 1px solid var(--line);
+      color: white; font-size: 1.18rem; cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .mood-btn.active {
+      background: linear-gradient(135deg, rgba(192,132,252,0.3), rgba(251,113,133,0.2));
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    /* ===== STATUS ===== */
+    .status { margin-top: 10px; color: var(--muted); font-size: 0.92rem; }
+
+    /* ===== DRAWERS ===== */
+    .drawer {
+      position: fixed; inset: auto 0 0 0;
+      padding: 14px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      transform: translateY(120%); transition: transform 0.3s cubic-bezier(0.22,1,0.36,1);
+    }
+    .drawer.open { transform: translateY(0); }
+
+    .drawer-card {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 22px 20px;
+      box-shadow: 0 -24px 60px rgba(0,0,0,0.35);
+      max-width: var(--max); margin: 0 auto;
+    }
+    [data-theme="light"] .drawer-card { box-shadow: 0 -16px 50px rgba(109,40,217,0.12); }
+
+    .drawer-card h3 { font-family: var(--font-display); margin: 0 0 10px; font-size: 1.3rem; }
+    .drawer-card p { color: var(--muted); line-height: 1.6; }
+
+    /* ===== FOOTER ===== */
+    .lw-footer {
+      margin-top: 8px;
+      padding: 22px 20px;
+      border-radius: var(--radius-xl);
+      background: var(--card);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+    }
+
+    .lw-footer-container { display: flex; flex-direction: column; gap: 16px; }
+
+    .lw-footer-brand h3 {
+      font-family: var(--font-display);
+      margin: 0 0 4px; font-size: 1.2rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .lw-footer-brand p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+    .lw-footer-links { display: flex; gap: 14px; flex-wrap: wrap; }
+    .lw-footer-links a {
+      color: var(--muted); font-size: 0.9rem;
+      padding: 7px 14px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--line);
+      transition: color 0.2s, background 0.2s;
+    }
+    .lw-footer-links a:hover { color: var(--text); background: var(--card-strong); }
+
+    .lw-footer-legal { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .lw-footer-legal p { margin: 0; color: var(--muted); font-size: 0.85rem; }
+
+    .btn-replay {
+      padding: 7px 14px; border-radius: 12px; font-size: 0.85rem;
+      background: rgba(192,132,252,0.1); border: 1px solid rgba(192,132,252,0.2);
+      color: var(--accent); cursor: pointer; transition: background 0.2s;
+    }
+    .btn-replay:hover { background: rgba(192,132,252,0.18); }
+
+    .subtle-warning {
+      margin-top: 12px; padding: 14px; border-radius: 16px;
+      background: var(--card); border: 1px solid var(--line);
+      color: var(--muted); line-height: 1.55; font-size: 0.9rem;
+    }
+
+    /* ===== PAGE TITLE ===== */
+    .page-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 4px; padding: 4px 0;
+    }
+    .page-header-icon {
+      font-size: 1.6rem; line-height: 1;
+    }
+    .page-header h2 {
+      font-family: var(--font-display);
+      margin: 0; font-size: 1.55rem;
+      letter-spacing: -0.025em;
+    }
+
+    /* ===== STREAK CARD ===== */
+    .streak-card {
+      display: flex; align-items: center; gap: 16px;
+      padding: 16px 20px;
+    }
+    .streak-flame {
+      font-size: 2.6rem; line-height: 1;
+      animation: flicker 2s ease-in-out infinite;
+    }
+    @keyframes flicker {
+      0%, 100% { transform: scale(1) rotate(-2deg); }
+      50% { transform: scale(1.08) rotate(2deg); }
+    }
+    .streak-info h3 { margin: 0 0 4px; font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+    .streak-info p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===== ONBOARDING ===== -->
+  <div id="onboardingOverlay">
+    <div class="onboard-card">
+      <div class="onboard-orb">🕊️</div>
+      <h1 class="onboard-title">Bienvenue dans<br/>Sans Culpabilité</h1>
+      <p style="color:var(--muted); line-height:1.65; margin-bottom: 4px;">Un espace doux pour déposer les fardeaux qui ne t'appartiennent pas.</p>
+      <div class="onboard-steps">
+        <div class="onboard-step">
+          <span class="onboard-step-icon">💬</span>
+          <div class="onboard-step-text"><strong>Des phrases bienveillantes</strong> — tirées au hasard, à relire doucement.</div>
+        </div>
+        <div class="onboard-step">
+          <span class="onboard-step-icon">🌿</span>
+          <div class="onboard-step-text"><strong>Des exercices guidés</strong> — respiration, ancrage, chemin de libération.</div>
+        </div>
+        <div class="onboard-step">
+          <span class="onboard-step-icon">📓</span>
+          <div class="onboard-step-text"><strong>Un journal personnel</strong> — tes mots, sauvegardés sur ton appareil.</div>
+        </div>
+        <div class="onboard-step">
+          <span class="onboard-step-icon">🔥</span>
+          <div class="onboard-step-text"><strong>Un suivi en douceur</strong> — tes jours de présence, sans pression.</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="startOnboardingBtn" style="width:100%; font-size:1.05rem; min-height: 56px;" type="button">
+        Commencer mon chemin ✨
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== MAIN APP ===== -->
+  <main class="app" id="mainApp">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">🕊️</div>
+        <div class="brand-copy">
+          <h1>Sans Culpabilité</h1>
+          <p>Avance avec douceur</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="streak-badge" id="streakBadge">🔥 <span id="streakCount">0</span>j</div>
+        <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="Changer le thème">🌙</button>
+      </div>
+    </header>
+
+    <!-- ===== TAB: ACCUEIL ===== -->
+    <div class="tab-page active" id="tab-accueil">
+
+      <article class="glass hero reveal">
+        <div class="eyebrow">🕊️ Un espace pour toi</div>
+        <h2 class="hero-title">Tu n'as pas à porter<br/>ce qui ne t'appartient pas.</h2>
+        <p class="hero-lead">Ici, chaque visite est un petit geste de douceur envers toi-même. Prends ce dont tu as besoin.</p>
+        <div class="cta-row">
+          <button class="btn btn-primary" id="startPathBtn" type="button">🌿 Commencer le chemin</button>
+        </div>
+        <div class="pill-row">
+          <div class="pill">🫧<br/>Lâcher prise</div>
+          <div class="pill">💜<br/>Sans jugement</div>
+          <div class="pill">🌱<br/>Avancer</div>
+        </div>
+      </article>
+
+      <div class="quick-grid">
+        <article class="glass section reveal" style="animation-delay:0.1s">
+          <h3>Phrase du moment</h3>
+          <p id="quoteTextHome" style="font-family:var(--font-display); font-style:italic; font-size:1rem; color:var(--text); line-height:1.6;">Tu n'es pas responsable du mal qu'on t'a fait.</p>
+          <button class="btn btn-secondary" id="newQuoteBtnHome" type="button" style="min-height:40px; padding:8px 12px; font-size:0.9rem; margin-top:10px;">Nouvelle phrase</button>
+        </article>
+        <article class="glass section reveal" style="animation-delay:0.15s">
+          <h3>Mon humeur</h3>
+          <div class="mood-grid" id="moodGridHome" style="grid-template-columns: repeat(5,1fr); gap:5px; margin-top:8px;">
+            <button class="mood-btn" data-mood="Très mal" type="button" aria-label="Très mal">😞</button>
+            <button class="mood-btn" data-mood="Fragile" type="button" aria-label="Fragile">🥺</button>
+            <button class="mood-btn" data-mood="Neutre" type="button" aria-label="Neutre">😐</button>
+            <button class="mood-btn" data-mood="Un peu mieux" type="button" aria-label="Un peu mieux">🙂</button>
+            <button class="mood-btn" data-mood="Apaisé·e" type="button" aria-label="Apaisé·e">😌</button>
+          </div>
+          <div class="status" id="moodStatusHome" style="font-size:0.82rem;">Aucune humeur enregistrée.</div>
+        </article>
+      </div>
+
+      <article class="glass streak-card reveal" style="animation-delay:0.2s">
+        <div class="streak-flame">🔥</div>
+        <div class="streak-info">
+          <h3 id="streakCardCount">0 jour</h3>
+          <p id="streakCardText">Ouvre l'app chaque jour pour construire ta continuité douce.</p>
+        </div>
+      </article>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-soft" id="openEmergencyBtn" type="button" style="flex:1;">🆘 Apaisement immédiat</button>
+        <button class="btn btn-soft" id="openInstallBtn" type="button" style="flex:1;">📲 Installer l'app</button>
+      </div>
+
+    </div>
+
+    <!-- ===== TAB: CHEMIN ===== -->
+    <div class="tab-page" id="tab-chemin">
+      <div class="page-header reveal">
+        <span class="page-header-icon">🌿</span>
+        <h2>Mon Chemin</h2>
+      </div>
+
+      <article class="glass section reveal">
+        <h2>Phrases bienveillantes</h2>
+        <p>Tire une phrase au hasard, lis-la doucement, garde-la si elle te touche.</p>
+        <div class="quote-box">
+          <p class="quote-text" id="quoteText">Tu n'es pas responsable du mal qu'on t'a fait.</p>
+          <div class="tiny" id="favoriteStatus">Prends le temps de la relire doucement.</div>
+        </div>
+        <div class="row" style="margin-top:14px;">
+          <button class="btn btn-primary" id="newQuoteBtn" type="button">Nouvelle phrase</button>
+          <button class="btn btn-secondary" id="saveFavoriteBtn" type="button">💛 Garder</button>
+        </div>
+      </article>
+
+      <article class="glass section reveal">
+        <h2>Chemin de libération</h2>
+        <p>Avance à ton rythme, une étape à la fois.</p>
+        <div class="progress"><span id="progressBar"></span></div>
+        <div class="tiny" id="pathLabel" style="margin-top:8px;">Étape 1 sur 4</div>
+        <div class="steps" id="stepsContainer"></div>
+        <div class="row" style="margin-top:14px;">
+          <button class="btn btn-primary" id="nextStepBtn" type="button">Étape suivante</button>
+          <button class="btn btn-secondary" id="resetPathBtn" type="button">Recommencer</button>
+        </div>
+      </article>
+
+      <article class="glass section reveal">
+        <h2>Exercice guidé</h2>
+        <p>Un exercice doux pour revenir à toi.</p>
+        <div class="exercise-steps" id="exerciseSteps"></div>
+        <button class="btn btn-secondary" id="shuffleExerciseBtn" type="button" style="margin-top:14px;">🔀 Autre exercice</button>
+      </article>
+
+    </div>
+
+    <!-- ===== TAB: CALME ===== -->
+    <div class="tab-page" id="tab-calme">
+      <div class="page-header reveal">
+        <span class="page-header-icon">🫧</span>
+        <h2>Espace Calme</h2>
+      </div>
+
+      <article class="glass section reveal">
+        <h2>Respiration guidée</h2>
+        <p>Suis le rythme de l'orbe. Inspire, retiens, expire, pause.</p>
+        <div class="breathing">
+          <div class="breath-orb" id="breathOrb"></div>
+          <div class="breath-label" id="breathLabel">Prête ?</div>
+        </div>
+        <div class="row" style="justify-content:center; margin-top:14px;">
+          <button class="btn btn-primary" id="toggleBreathingBtn" type="button">Démarrer</button>
+        </div>
+      </article>
+
+      <article class="glass section reveal">
+        <h2>Petit engagement</h2>
+        <p>Choisis un ou plusieurs gestes doux pour aujourd'hui.</p>
+        <div class="check-list" id="careChecklist">
+          <label class="check-item"><input type="checkbox" data-care="Boire un verre d'eau"><span>Boire un verre d'eau</span></label>
+          <label class="check-item"><input type="checkbox" data-care="Respirer 1 minute"><span>Respirer 1 minute</span></label>
+          <label class="check-item"><input type="checkbox" data-care="Sortir prendre l'air"><span>Sortir prendre l'air</span></label>
+          <label class="check-item"><input type="checkbox" data-care="Me parler avec douceur"><span>Me parler avec douceur</span></label>
+          <label class="check-item"><input type="checkbox" data-care="Demander du soutien"><span>Demander du soutien si j'en ai besoin</span></label>
+        </div>
+        <div class="status" id="careStatus">Aucun geste coché pour aujourd'hui.</div>
+      </article>
+
+    </div>
+
+    <!-- ===== TAB: JOURNAL ===== -->
+    <div class="tab-page" id="tab-journal">
+      <div class="page-header reveal">
+        <span class="page-header-icon">📓</span>
+        <h2>Mon Journal</h2>
+      </div>
+
+      <article class="glass section reveal">
+        <h2>Mes mots</h2>
+        <p>Écris librement. Tout reste sur ton appareil, rien n'est envoyé.</p>
+        <div class="journal-wrap">
+          <textarea id="journalInput" placeholder="Ce que je veux déposer ici…"></textarea>
+          <div class="row">
+            <button class="btn btn-primary" id="saveJournalBtn" type="button">💾 Sauvegarder</button>
+            <button class="btn btn-export" id="exportJournalBtn" type="button">⬇️ Exporter .txt</button>
+            <button class="btn btn-secondary" id="clearJournalBtn" type="button">Effacer</button>
+          </div>
+          <div class="status" id="journalStatus">Aucun enregistrement pour l'instant.</div>
+        </div>
+      </article>
+
+      <article class="glass section reveal">
+        <h2>Comment je me sens</h2>
+        <p>Observe, sans juger.</p>
+        <div class="mood-grid" id="moodGrid">
+          <button class="mood-btn" data-mood="Très mal" type="button" aria-label="Très mal">😞</button>
+          <button class="mood-btn" data-mood="Fragile" type="button" aria-label="Fragile">🥺</button>
+          <button class="mood-btn" data-mood="Neutre" type="button" aria-label="Neutre">😐</button>
+          <button class="mood-btn" data-mood="Un peu mieux" type="button" aria-label="Un peu mieux">🙂</button>
+          <button class="mood-btn" data-mood="Apaisé·e" type="button" aria-label="Apaisé·e">😌</button>
+        </div>
+        <div class="status" id="moodStatus">Aucune humeur enregistrée.</div>
+      </article>
+
+      <article class="glass section reveal">
+        <h2>Mes phrases favorites</h2>
+        <p>Les phrases que tu souhaites garder près de toi.</p>
+        <div class="check-list" id="favoritesList"></div>
+        <div class="status" id="favoritesStatus">Aucune phrase favorite pour l'instant.</div>
+      </article>
+
+    </div>
+
+    <!-- ===== TAB: MOI ===== -->
+    <div class="tab-page" id="tab-moi">
+      <div class="page-header reveal">
+        <span class="page-header-icon">💜</span>
+        <h2>Mon Espace</h2>
+      </div>
+
+      <article class="glass streak-card reveal" style="padding:20px;">
+        <div class="streak-flame">🔥</div>
+        <div class="streak-info">
+          <h3 id="streakCardCount2">0 jour</h3>
+          <p id="streakCardText2">Reviens chaque jour, sans pression, juste pour toi.</p>
+        </div>
+      </article>
+
+      <footer class="lw-footer reveal">
+        <div class="lw-footer-container">
+          <div class="lw-footer-brand">
+            <h3>laboWeb</h3>
+            <p>Des outils simples pour apaiser, comprendre et avancer.</p>
+          </div>
+          <div class="lw-footer-links">
+            <a href="https://laboweb.tech" target="_blank">🌐 Site web</a>
+            <a href="https://paypal.me/JohannaCastagna" target="_blank">💛 Soutenir ce projet</a>
+          </div>
+          <div class="lw-footer-legal">
+            <p>© 2026 laboWeb</p>
+            <button class="btn-replay" id="replayOnboardingBtn">✨ Revoir l'intro</button>
+          </div>
+        </div>
+        <div class="subtle-warning">
+          Cette application propose du soutien émotionnel, des exercices de régulation et des rappels bienveillants.
+          Elle ne remplace pas un accompagnement médical, psychologique ou thérapeutique.
+        </div>
+      </footer>
+
+    </div>
+
+  </main>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-tab="accueil" type="button">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Accueil</span>
+      </button>
+      <button class="nav-btn" data-tab="chemin" type="button">
+        <span class="nav-icon">🌿</span>
+        <span class="nav-label">Chemin</span>
+      </button>
+      <button class="nav-btn" data-tab="calme" type="button">
+        <span class="nav-icon">🫧</span>
+        <span class="nav-label">Calme</span>
+      </button>
+      <button class="nav-btn" data-tab="journal" type="button">
+        <span class="nav-icon">📓</span>
+        <span class="nav-label">Journal</span>
+      </button>
+      <button class="nav-btn" data-tab="moi" type="button">
+        <span class="nav-icon">💜</span>
+        <span class="nav-label">Moi</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== DRAWERS ===== -->
+  <aside class="drawer" id="emergencyDrawer" aria-hidden="true">
+    <div class="drawer-card">
+      <h3>Mode apaisement immédiat</h3>
+      <p>Pose une main sur ton cœur. Regarde autour de toi. Tu es ici maintenant.</p>
+      <div class="exercise-steps">
+        <div class="exercise-item"><span class="dot"></span><span>Nommer 3 choses que tu vois.</span></div>
+        <div class="exercise-item"><span class="dot"></span><span>Sentir tes pieds au sol ou le support sous ton corps.</span></div>
+        <div class="exercise-item"><span class="dot"></span><span>Inspirer 4 secondes, expirer 6 secondes, trois fois.</span></div>
+        <div class="exercise-item"><span class="dot"></span><span>Te dire : "J'ai vécu quelque chose d'injuste. Je ne suis pas coupable."</span></div>
+        <div class="exercise-item"><span class="dot"></span><span>Choisir un geste doux maintenant : eau, plaid, silence, appel, pause.</span></div>
+      </div>
+      <div class="row" style="margin-top:14px;">
+        <button class="btn btn-primary" id="closeEmergencyBtn" type="button">Fermer</button>
+      </div>
+    </div>
+  </aside>
+
+  <aside class="drawer" id="installDrawer" aria-hidden="true">
+    <div class="drawer-card">
+      <h3>Installer l'application</h3>
+      <p id="installText">Sur iPhone/iPad : ouvre le menu de partage puis <strong>Sur l'écran d'accueil</strong>. Sur Android ou ordinateur, utilise le bouton d'installation proposé par le navigateur.</p>
+      <div class="row">
+        <button class="btn btn-primary hidden" id="confirmInstallBtn" type="button">Installer maintenant</button>
+        <button class="btn btn-secondary" id="closeInstallBtn" type="button">Fermer</button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    /* ============================================================
+       DATA
+    ============================================================ */
+    const quotes = [
+      "Tu n'es pas responsable du mal qu'on t'a fait.",
+      "Quand on est victime, on est dans l'impuissance, pas dans la faute.",
+      "Ce que tu as vécu était injuste. La culpabilité n'a pas à porter cela.",
+      "Tu peux déposer un poids qui ne t'appartient pas.",
+      "Ta douceur envers toi-même est déjà un acte de réparation.",
+      "Tu as le droit d'avancer sans continuer à te condamner.",
+      "Tu n'as pas à mériter la paix pour commencer à la recevoir.",
+      "Ce que tu ressens est humain. Ce que tu as subi n'était pas juste.",
+      "Te parler avec bonté n'efface pas le passé, mais t'aide à respirer à nouveau.",
+      "La culpabilité injuste peut être relâchée, un peu plus chaque jour.",
+      "L'impuissance vécue autrefois n'est pas une preuve de faiblesse.",
+      "Aujourd'hui, tu peux te choisir avec plus de respect et de douceur."
+    ];
+
+    const exercises = [
+      [
+        "Pose une main sur ton cœur.",
+        "Relâche doucement tes épaules.",
+        "Inspire sur 4 secondes.",
+        "Expire sur 6 secondes.",
+        "Répète : « Je n'étais pas en faute. J'étais en souffrance. »"
+      ],
+      [
+        "Regarde autour de toi et nomme 3 choses que tu vois.",
+        "Pose les pieds bien au sol.",
+        "Fais une respiration lente.",
+        "Répète : « Je suis ici maintenant. »",
+        "Choisis un geste doux pour les 10 prochaines minutes."
+      ],
+      [
+        "Ferme les yeux si c'est confortable pour toi.",
+        "Imagine que tu rends la culpabilité à l'extérieur de toi.",
+        "Inspire : « je reçois la douceur ».",
+        "Expire : « je relâche le poids ».",
+        "Demande-toi : « De quoi ai-je besoin maintenant ? »"
+      ],
+      [
+        "Place une main sur ton ventre.",
+        "Sens l'air entrer puis sortir.",
+        "Relâche ta mâchoire.",
+        "Dis-toi : « Ce que j'ai subi était injuste. »",
+        "Puis ajoute : « Je peux commencer à me protéger autrement aujourd'hui. »"
+      ]
+    ];
+
+    const pathSteps = [
+      { title: "Comprendre", text: "Reconnaître que la violence, l'injustice ou l'abandon t'ont placé·e dans une situation d'impuissance ou de vulnérabilité." },
+      { title: "Nommer", text: "Repérer les phrases intérieures injustes : « c'est ma faute », « j'aurais dû », « je suis faible ». Les nommer, c'est déjà les desserrer." },
+      { title: "Relâcher", text: "Laisser entrer une autre vérité : être victime ne signifie pas être responsable. La honte et la culpabilité peuvent se déposer peu à peu." },
+      { title: "Avancer", text: "Choisir aujourd'hui un petit pas de réparation : respirer, écrire, demander du soutien, poser une limite, prendre soin de soi." }
+    ];
+
+    /* ============================================================
+       STORAGE KEYS
+    ============================================================ */
+    const SK = {
+      journal: "sc_journal",
+      favorites: "sc_favorites",
+      mood: "sc_mood",
+      care: "sc_care",
+      onboarded: "sc_onboarded",
+      streak: "sc_streak",
+      lastVisit: "sc_last_visit",
+      theme: "sc_theme"
+    };
+
+    function saveLocal(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    }
+    function readLocal(key, fallback) {
+      try { const v = localStorage.getItem(key); return v !== null ? JSON.parse(v) : fallback; } catch { return fallback; }
+    }
+
+    /* ============================================================
+       ONBOARDING
+    ============================================================ */
+    const overlay = document.getElementById("onboardingOverlay");
+    const mainApp = document.getElementById("mainApp");
+
+    function showOnboarding() {
+      overlay.classList.remove("hidden");
+    }
+
+    function hideOnboarding() {
+      overlay.classList.add("hidden");
+      saveLocal(SK.onboarded, true);
+    }
+
+    document.getElementById("startOnboardingBtn").addEventListener("click", hideOnboarding);
+    document.getElementById("replayOnboardingBtn").addEventListener("click", showOnboarding);
+
+    if (readLocal(SK.onboarded, false)) {
+      overlay.classList.add("hidden");
+    }
+
+    /* ============================================================
+       THEME
+    ============================================================ */
+    const html = document.documentElement;
+    const themeBtn = document.getElementById("themeToggleBtn");
+    const themeMeta = document.getElementById("themeColorMeta");
+
+    function applyTheme(theme) {
+      html.setAttribute("data-theme", theme);
+      themeBtn.textContent = theme === "dark" ? "🌙" : "☀️";
+      themeMeta.content = theme === "dark" ? "#6d28d9" : "#7c3aed";
+      saveLocal(SK.theme, theme);
+    }
+
+    themeBtn.addEventListener("click", () => {
+      applyTheme(html.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    applyTheme(readLocal(SK.theme, "dark"));
+
+    /* ============================================================
+       STREAK
+    ============================================================ */
+    function updateStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      const last = readLocal(SK.lastVisit, null);
+      let streak = readLocal(SK.streak, 0);
+
+      if (last === today) {
+        // same day, no change
+      } else if (last) {
+        const diff = (new Date(today) - new Date(last)) / 86400000;
+        if (diff === 1) streak += 1;
+        else if (diff > 1) streak = 1;
+        else streak = Math.max(streak, 1);
+      } else {
+        streak = 1;
+      }
+
+      saveLocal(SK.lastVisit, today);
+      saveLocal(SK.streak, streak);
+      renderStreak(streak);
+    }
+
+    function renderStreak(streak) {
+      document.getElementById("streakCount").textContent = streak;
+      document.getElementById("streakCardCount").textContent = streak + (streak > 1 ? " jours" : " jour");
+      document.getElementById("streakCardCount2").textContent = streak + (streak > 1 ? " jours" : " jour");
+
+      const texts = {
+        0: "Ouvre l'app chaque jour pour construire ta continuité douce.",
+        1: "Premier jour — belle initiative 🌱",
+        3: "3 jours de présence. Tu prends soin de toi 💜",
+        7: "Une semaine entière. Tu avances vraiment 🌟",
+        14: "14 jours. Une habitude douce s'installe 🔥",
+        30: "Un mois. C'est remarquable ✨"
+      };
+      const milestones = [30, 14, 7, 3, 1, 0];
+      const msg = milestones.find(m => streak >= m);
+      const text = texts[msg] || `${streak} jours de présence. Continue comme ça 💜`;
+
+      document.getElementById("streakCardText").textContent = text;
+      document.getElementById("streakCardText2").textContent = text;
+    }
+
+    /* ============================================================
+       TAB NAVIGATION
+    ============================================================ */
+    const navBtns = document.querySelectorAll(".nav-btn");
+    const tabPages = document.querySelectorAll(".tab-page");
+
+    function switchTab(tabId) {
+      tabPages.forEach(p => p.classList.remove("active"));
+      navBtns.forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tabId).classList.add("active");
+      document.querySelector(`[data-tab="${tabId}"]`).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      // trigger reveals on newly visible tab
+      setTimeout(checkReveals, 80);
+    }
+
+    navBtns.forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    /* ============================================================
+       INTERSECTION OBSERVER — REVEAL ANIMATIONS
+    ============================================================ */
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add("visible");
+          revealObserver.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+
+    function checkReveals() {
+      document.querySelectorAll(".reveal:not(.visible)").forEach(el => revealObserver.observe(el));
+    }
+
+    /* ============================================================
+       QUOTES
+    ============================================================ */
+    let currentQuote = quotes[0];
+
+    function pickQuote(textEl, statusEl) {
+      const random = quotes[Math.floor(Math.random() * quotes.length)];
+      currentQuote = random;
+      if (textEl) textEl.textContent = random;
+      if (statusEl) statusEl.textContent = "Prends le temps de la relire doucement.";
+    }
+
+    document.getElementById("newQuoteBtn").addEventListener("click", () => {
+      pickQuote(document.getElementById("quoteText"), document.getElementById("favoriteStatus"));
+    });
+    document.getElementById("newQuoteBtnHome").addEventListener("click", () => {
+      pickQuote(document.getElementById("quoteTextHome"), null);
+      document.getElementById("quoteText").textContent = document.getElementById("quoteTextHome").textContent;
+    });
+
+    /* ============================================================
+       FAVORITES
+    ============================================================ */
+    function getFavorites() { return readLocal(SK.favorites, []); }
+
+    function renderFavorites() {
+      const favs = getFavorites();
+      const list = document.getElementById("favoritesList");
+      const status = document.getElementById("favoritesStatus");
+      list.innerHTML = "";
+      if (!favs.length) { status.textContent = "Aucune phrase favorite pour l'instant."; return; }
+      status.textContent = `${favs.length} phrase${favs.length > 1 ? "s" : ""} enregistrée${favs.length > 1 ? "s" : ""}.`;
+      favs.forEach((q, i) => {
+        const item = document.createElement("div");
+        item.className = "check-item";
+        item.innerHTML = `<button class="btn btn-secondary" type="button" aria-label="Supprimer" data-remove-favorite="${i}" style="min-height:38px;padding:6px 10px;">✕</button><span>${q}</span>`;
+        list.appendChild(item);
+      });
+    }
+
+    function saveFavorite() {
+      const favs = getFavorites();
+      const status = document.getElementById("favoriteStatus");
+      if (!favs.includes(currentQuote)) {
+        favs.unshift(currentQuote);
+        saveLocal(SK.favorites, favs.slice(0, 20));
+        status.textContent = "Phrase ajoutée aux favoris 💛";
+        renderFavorites();
+      } else {
+        status.textContent = "Cette phrase est déjà dans tes favoris.";
+      }
+    }
+
+    function removeFavorite(i) {
+      const favs = getFavorites();
+      favs.splice(i, 1);
+      saveLocal(SK.favorites, favs);
+      renderFavorites();
+    }
+
+    document.getElementById("saveFavoriteBtn").addEventListener("click", saveFavorite);
+    document.addEventListener("click", e => {
+      const ri = e.target.getAttribute("data-remove-favorite");
+      if (ri !== null) removeFavorite(Number(ri));
+    });
+
+    /* ============================================================
+       PATH
+    ============================================================ */
+    let currentStep = 0;
+
+    function renderPath() {
+      const container = document.getElementById("stepsContainer");
+      container.innerHTML = "";
+      pathSteps.forEach((step, i) => {
+        const active = i === currentStep;
+        const done = i < currentStep;
+        const art = document.createElement("article");
+        art.className = "step";
+        art.innerHTML = `
+          <div class="step-num">${i + 1}</div>
+          <div>
+            <h4>${step.title}${active ? " · maintenant" : done ? " · traversé" : ""}</h4>
+            <p>${step.text}</p>
+          </div>`;
+        art.style.background = active
+          ? "linear-gradient(135deg, rgba(192,132,252,0.18), rgba(251,113,133,0.10))"
+          : done ? "var(--card-strong)" : "var(--card)";
+        if (active) art.style.borderColor = "rgba(192,132,252,0.35)";
+        container.appendChild(art);
+      });
+      const pct = ((currentStep + 1) / pathSteps.length) * 100;
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("pathLabel").textContent = `Étape ${currentStep + 1} sur ${pathSteps.length}`;
+      document.getElementById("nextStepBtn").textContent = currentStep === pathSteps.length - 1 ? "Revenir au début" : "Étape suivante";
+    }
+
+    document.getElementById("nextStepBtn").addEventListener("click", () => {
+      currentStep = currentStep === pathSteps.length - 1 ? 0 : currentStep + 1;
+      renderPath();
+    });
+    document.getElementById("resetPathBtn").addEventListener("click", () => { currentStep = 0; renderPath(); });
+    document.getElementById("startPathBtn").addEventListener("click", () => switchTab("chemin"));
+
+    /* ============================================================
+       EXERCISES
+    ============================================================ */
+    function renderExercise(steps = exercises[Math.floor(Math.random() * exercises.length)]) {
+      const container = document.getElementById("exerciseSteps");
+      container.innerHTML = "";
+      steps.forEach(step => {
+        const div = document.createElement("div");
+        div.className = "exercise-item";
+        div.innerHTML = `<span class="dot"></span><span>${step}</span>`;
+        container.appendChild(div);
+      });
+    }
+    document.getElementById("shuffleExerciseBtn").addEventListener("click", () => renderExercise());
+
+    /* ============================================================
+       BREATHING
+    ============================================================ */
+    let breathingOn = false;
+    let breathingInterval = null;
+
+    function startBreathing() {
+      if (breathingOn) return;
+      breathingOn = true;
+      document.getElementById("toggleBreathingBtn").textContent = "Arrêter";
+      const phases = [
+        { text: "Inspire", expand: true, duration: 4000 },
+        { text: "Garde", expand: true, duration: 2000 },
+        { text: "Expire", expand: false, duration: 6000 },
+        { text: "Pause", expand: false, duration: 2000 }
+      ];
+      let i = 0;
+      const orb = document.getElementById("breathOrb");
+      const label = document.getElementById("breathLabel");
+      const run = () => {
+        if (!breathingOn) return;
+        const p = phases[i];
+        label.textContent = p.text;
+        orb.classList.toggle("breathe-in", p.expand);
+        breathingInterval = setTimeout(() => { i = (i + 1) % phases.length; run(); }, p.duration);
+      };
+      run();
+    }
+
+    function stopBreathing() {
+      breathingOn = false;
+      clearTimeout(breathingInterval);
+      document.getElementById("breathOrb").classList.remove("breathe-in");
+      document.getElementById("breathLabel").textContent = "Prête ?";
+      document.getElementById("toggleBreathingBtn").textContent = "Démarrer";
+    }
+
+    document.getElementById("toggleBreathingBtn").addEventListener("click", () => breathingOn ? stopBreathing() : startBreathing());
+
+    /* ============================================================
+       JOURNAL + EXPORT
+    ============================================================ */
+    function loadJournal() {
+      const saved = readLocal(SK.journal, "");
+      if (saved) {
+        document.getElementById("journalInput").value = saved;
+        document.getElementById("journalStatus").textContent = "Texte local restauré.";
+      }
+    }
+
+    document.getElementById("saveJournalBtn").addEventListener("click", () => {
+      const val = document.getElementById("journalInput").value.trim();
+      saveLocal(SK.journal, val);
+      document.getElementById("journalStatus").textContent = val ? "Journal sauvegardé sur cet appareil 💾" : "Zone vide mise à jour.";
+    });
+
+    document.getElementById("clearJournalBtn").addEventListener("click", () => {
+      document.getElementById("journalInput").value = "";
+      saveLocal(SK.journal, "");
+      document.getElementById("journalStatus").textContent = "Journal effacé.";
+    });
+
+    document.getElementById("exportJournalBtn").addEventListener("click", () => {
+      const val = document.getElementById("journalInput").value.trim();
+      if (!val) { document.getElementById("journalStatus").textContent = "Rien à exporter pour l'instant."; return; }
+      const date = new Date().toLocaleDateString("fr-FR");
+      const content = `Mon journal — Sans Culpabilité\nExporté le ${date}\n\n${"─".repeat(40)}\n\n${val}`;
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `journal-sans-culpabilite-${date.replace(/\//g,"-")}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("journalStatus").textContent = "Export téléchargé ✨";
+    });
+
+    /* ============================================================
+       MOOD
+    ============================================================ */
+    function loadMood() {
+      const mood = readLocal(SK.mood, null);
+      if (!mood) return;
+      syncMoodButtons(mood);
+    }
+
+    function syncMoodButtons(mood) {
+      document.querySelectorAll(".mood-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mood === mood);
+      });
+      document.getElementById("moodStatus").textContent = `Humeur enregistrée : ${mood}.`;
+      document.getElementById("moodStatusHome").textContent = `Humeur : ${mood}.`;
+    }
+
+    function setMood(mood) {
+      saveLocal(SK.mood, mood);
+      syncMoodButtons(mood);
+    }
+
+    document.getElementById("moodGrid").addEventListener("click", e => {
+      const btn = e.target.closest(".mood-btn");
+      if (btn) setMood(btn.dataset.mood);
+    });
+    document.getElementById("moodGridHome").addEventListener("click", e => {
+      const btn = e.target.closest(".mood-btn");
+      if (btn) setMood(btn.dataset.mood);
+    });
+
+    /* ============================================================
+       CARE
+    ============================================================ */
+    function loadCare() {
+      const selected = readLocal(SK.care, []);
+      document.querySelectorAll("#careChecklist input[type='checkbox']").forEach(cb => {
+        cb.checked = selected.includes(cb.dataset.care);
+      });
+      updateCareStatus();
+    }
+
+    function updateCareStatus() {
+      const selected = Array.from(document.querySelectorAll("#careChecklist input:checked")).map(cb => cb.dataset.care);
+      saveLocal(SK.care, selected);
+      document.getElementById("careStatus").textContent = selected.length
+        ? `${selected.length} geste${selected.length > 1 ? "s" : ""} de soin coché${selected.length > 1 ? "s" : ""} aujourd'hui.`
+        : "Aucun geste coché pour aujourd'hui.";
+    }
+    document.getElementById("careChecklist").addEventListener("change", updateCareStatus);
+
+    /* ============================================================
+       DRAWERS
+    ============================================================ */
+    function openDrawer(drawer) { drawer.classList.add("open"); drawer.setAttribute("aria-hidden", "false"); }
+    function closeDrawer(drawer) { drawer.classList.remove("open"); drawer.setAttribute("aria-hidden", "true"); }
+
+    const emergencyDrawer = document.getElementById("emergencyDrawer");
+    const installDrawer = document.getElementById("installDrawer");
+
+    document.getElementById("openEmergencyBtn").addEventListener("click", () => openDrawer(emergencyDrawer));
+    document.getElementById("closeEmergencyBtn").addEventListener("click", () => closeDrawer(emergencyDrawer));
+    document.getElementById("openInstallBtn").addEventListener("click", () => openDrawer(installDrawer));
+    document.getElementById("closeInstallBtn").addEventListener("click", () => closeDrawer(installDrawer));
+
+    /* ============================================================
+       PWA INSTALL
+    ============================================================ */
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("confirmInstallBtn").classList.remove("hidden");
+      document.getElementById("installText").innerHTML = "Ton navigateur permet l'installation directe. Utilise le bouton ci-dessous.";
+    });
+    document.getElementById("confirmInstallBtn").addEventListener("click", () => {
+      if (!deferredPrompt) { openDrawer(installDrawer); return; }
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(() => {
+        deferredPrompt = null;
+        document.getElementById("confirmInstallBtn").classList.add("hidden");
+        document.getElementById("installText").innerHTML = "Le navigateur a affiché sa fenêtre d'installation.";
+      });
+    });
+
+    /* ============================================================
+       SERVICE WORKER
+    ============================================================ */
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+    }
+
+    /* ============================================================
+       INIT
+    ============================================================ */
+    renderPath();
+    renderExercise(exercises[0]);
+    loadJournal();
+    loadMood();
+    loadCare();
+    renderFavorites();
+    updateStreak();
+    checkReveals();
+
+    // observe all reveals on load
+    setTimeout(checkReveals, 200);
+
+    // Home quote sync
+    document.getElementById("quoteTextHome").textContent = currentQuote;
+  </script>
+</body>
+</html>
